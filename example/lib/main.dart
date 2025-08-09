@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:isolate_logger/isolate_logger.dart';
 import 'package:share_plus/share_plus.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  IsolateLogger.instance.initLogger(
+  await IsolateLogger.instance.initLogger(
     timeFormat: LogTimeFormat.userFriendly,
     wantConsoleLog: true,
     logFileNamePrefix: "EXAMPLE_APP",
@@ -50,6 +50,16 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   int _counter = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    IsolateLogger.instance.logInfo(
+      tag: "MyHomePage",
+      subTag: "initState()",
+      message: "App Started",
+    );
+  }
 
   void _incrementCounter() {
     IsolateLogger.instance.logInfo(

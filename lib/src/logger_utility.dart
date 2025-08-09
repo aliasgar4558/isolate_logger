@@ -37,13 +37,13 @@ class LoggerUtility {
   }) : _logService = logService;
 
   /// Initializes the logger with specified configuration options.
-  void initLogger({
+  Future<void> initLogger({
     LogTimeFormat timeFormat = LogTimeFormat.timestamp,
     bool wantConsoleLog = true,
     bool logIntoFile = true,
     bool logSystemCrashes = true,
     String logFileNamePrefix = kDefaultLogFileNamePrefix,
-  }) {
+  }) async {
     if (kIsWeb) {
       throw WebNotSupportedException();
     }
@@ -65,6 +65,11 @@ class LoggerUtility {
       };
     }
     // coverage:ignore-end
+
+    if (_eventLoggerIsolate == null || _logsStreamController == null) {
+      _logsStreamController = StreamController<String>();
+      await _initiateIsolateForLoggingEvents();
+    }
   }
 
   /// Utility to initialize the isolate related references & setup things for it.
@@ -89,12 +94,12 @@ class LoggerUtility {
       debugName: kEventLoggingIsolateDebugName,
     );
 
-    mainIsolateReceivePort.listen((data) {
+    mainIsolateReceivePort.listen((data) async {
       if (data is SendPort) {
         // if send port is received - we will bind the stream to that
         // log isolate's `SendPort` - to send any event updates to isolate thread.
         if (_logsStreamController != null) {
-          _bindLogStreamListener(data);
+          await _bindLogStreamListener(data);
         }
       }
     });
@@ -106,10 +111,8 @@ class LoggerUtility {
   /// by using the provided [logsIsolateSendPort] and sets up a listener to receive log events.
   ///
   /// - [logsIsolateSendPort]: The send port used to communicate with the logs isolate.
-  void _bindLogStreamListener(
-    SendPort logsIsolateSendPort,
-  ) {
-    _logsStreamSub?.cancel();
+  Future<void> _bindLogStreamListener(SendPort logsIsolateSendPort) async {
+    await _logsStreamSub?.cancel();
     _logsStreamSub = _logsStreamController?.stream.listen((message) {
       logsIsolateSendPort.send(message);
     });
@@ -177,6 +180,8 @@ class LoggerUtility {
     return logBuffer.toString();
   }
 
+  bool get _isInitialized => (_logsStreamController != null);
+
   /// Logs the consolidated log message into a file using an isolate.
   ///
   /// This function spawns a new isolate to handle logging the provided
@@ -185,12 +190,9 @@ class LoggerUtility {
   ///
   /// Parameters:
   /// - [consolidatedLog]: The consolidated log message to be logged into the file.
-  Future<void> _logMessageIntoFile(
-    String consolidatedLog,
-  ) async {
-    if (_eventLoggerIsolate == null || _logsStreamController == null) {
-      _logsStreamController = StreamController<String>.broadcast();
-      await _initiateIsolateForLoggingEvents();
+  void _logMessageIntoFile(String consolidatedLog) {
+    if (!_isInitialized) {
+      throw IsolateLoggerNotInitializedException();
     }
 
     _logsStreamController?.add(consolidatedLog);

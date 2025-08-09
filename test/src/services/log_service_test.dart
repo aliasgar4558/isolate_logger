@@ -69,18 +69,23 @@ void main() {
     },
   );
 
-  test(
-    "log_whenCalledWithData_shallCompletesTheProcess",
-    () async {
-      expect(
-        logServiceSUT.log(
-          fileName: "test.txt",
-          message: "This is the test message",
-        ),
-        completes,
-      );
-    },
-  );
+  test('log_whenNoFileExists_itCreatesNewFileAndWriteContentInIt', () async {
+    final fileName = 'test_log.txt';
+    final message = 'Hello World';
+
+    logServiceSUT.log(fileName: fileName, message: message);
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    final logDir = await logServiceSUT.appLogsDirectory;
+    final file = File(path.join(logDir.path, fileName));
+
+    // Verify file exists
+    expect(file.existsSync(), isTrue);
+
+    // Verify content
+    final content = file.readAsStringSync();
+    expect(content.trim(), message);
+  });
 
   test(
     "exportLogFilesForTodayData_whenDirExistsWithData_shallReturnZipFilePath",
@@ -171,21 +176,14 @@ void main() {
     );
 
     test(
-      "log_whenCalledWithDataForClearingLogsFor_shallCompletesTheProcess",
-      () async {
-        expect(
-          logServiceSUT.log(
-            fileName: "test.txt",
-            message: "This is the test message",
-          ),
-          completes,
-        );
-      },
-    );
-
-    test(
       "exportLogFilesForTodayData_whenDirExistsWithDataForClearingLogsFor_shallReturnZipFilePath",
       () async {
+        logServiceSUT.log(
+          fileName: "test.txt",
+          message: "This is the test message",
+        );
+        await Future.delayed(const Duration(milliseconds: 300));
+
         final logsDirectory = await logServiceSUT.appLogsDirectory;
         await logsDirectory.create(recursive: true);
         final zipFilePath = await logServiceSUT.exportLogFiles(

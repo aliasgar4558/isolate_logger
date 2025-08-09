@@ -24,7 +24,7 @@ Future<void> logIntoFileViaIsolate(
         logService: payload.logService,
         fileNamePrefix: payload.logFileNamePrefix,
       );
-      await payload.logService.log(
+      payload.logService.log(
         fileName: fileNameToLogMessageInto,
         message: dataFromMain,
       );

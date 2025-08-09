@@ -32,7 +32,7 @@ class IsolateLogger {
   /// - [logFileNamePrefix]: The prefix for log file names. Defaults to `kDefaultLogFileNamePrefix`.
   ///
   /// Throws [WebNotSupportedException] when executed on web platform.
-  void initLogger({
+  Future<void> initLogger({
     LogTimeFormat timeFormat = LogTimeFormat.timestamp,
     bool wantConsoleLog = true,
     bool logIntoFile = true,
@@ -62,7 +62,9 @@ class IsolateLogger {
   /// logInfo(tag: "Auth", subTag: "Login", message: "User logged in");
   /// ```
   ///
-  /// Throws [WebNotSupportedException] when executed on web platform.
+  /// Throws
+  /// - [WebNotSupportedException] when executed on web platform.
+  /// - [IsolateLoggerNotInitializedException] when called before initialization.
   void logInfo({
     required String tag,
     required String message,
@@ -94,7 +96,9 @@ class IsolateLogger {
   /// }
   /// ```
   ///
-  /// Throws [WebNotSupportedException] when executed on web platform.
+  /// Throws
+  /// - [WebNotSupportedException] when executed on web platform.
+  /// - [IsolateLoggerNotInitializedException] when called before initialization.
   void logError({
     required String tag,
     required String message,
@@ -128,7 +132,9 @@ class IsolateLogger {
   /// }
   /// ```
   ///
-  /// Throws [WebNotSupportedException] when executed on web platform.
+  /// Throws
+  /// - [WebNotSupportedException] when executed on web platform.
+  /// - [IsolateLoggerNotInitializedException] when called before initialization.
   void logSevere({
     required String tag,
     required String message,
@@ -159,7 +165,9 @@ class IsolateLogger {
   /// logWarning(tag: "Auth", subTag: "Token", message: "JWT token is close to expiration");
   /// ```
   ///
-  /// Throws [WebNotSupportedException] when executed on web platform.
+  /// Throws
+  /// - [WebNotSupportedException] when executed on web platform.
+  /// - [IsolateLoggerNotInitializedException] when called before initialization.
   void logWarning({
     required String tag,
     required String message,

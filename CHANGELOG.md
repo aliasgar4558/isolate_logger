@@ -1,3 +1,8 @@
+## 1.0.10
+
+- Log synchronisation mechanism added.
+- `IsolateLoggerNotInitializedException` exception introduced when tried to use logger before initialization.
+
 ## 1.0.9
 
 - Exception handling improved.

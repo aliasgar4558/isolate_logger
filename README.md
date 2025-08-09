@@ -40,7 +40,7 @@ import 'package:isolate_logger/isolate_logger.dart';
 
 ``` dart
 // Initialize the logger
-IsolateLogger.instance.initLogger(
+await IsolateLogger.instance.initLogger(
     timeFormat: LogTimeFormat.userFriendly,
     logIntoFile: false,
     // check for other optional params as well to customize
@@ -58,7 +58,7 @@ IsolateLogger.instance.logInfo(
 
 ``` dart
 // To clear all logs and its associated files :
-IsolateLogger.instance.clearAllLogs();
+await IsolateLogger.instance.clearAllLogs();
 ```
 
 ``` dart
@@ -76,9 +76,9 @@ IsolateLogger.instance.dispose();
 
 ``` dart
 // To cleanup the logs for some specific date
-IsolateLogger.instance.clearLogsFor(DateTime.now().subtract(
-  const Duration(days: 1),
-));
+await IsolateLogger.instance.clearLogsFor(
+  DateTime.now().subtract(const Duration(days: 1)),
+);
 ```
 
 ## Logger message types :

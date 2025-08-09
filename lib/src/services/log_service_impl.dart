@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:isolate_logger/src/helper/extension/string_extension.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:synchronized/synchronized.dart';
 
 import '../enum/logs_export_type.dart';
 import '../helper/constants.dart';
@@ -13,6 +14,8 @@ import '../helper/extension/list_extension.dart';
 import 'log_service.dart';
 
 class LogServiceImpl implements ILogService {
+  late final Lock _fileLoggerLock = Lock();
+
   @override
   Future<Directory> get appLogsDirectory async {
     final supportDir = await getApplicationSupportDirectory();
@@ -32,24 +35,25 @@ class LogServiceImpl implements ILogService {
   }
 
   @override
-  Future<void> log({
+  void log({
     required String fileName,
     required String message,
-  }) async {
-    // Create a File object from the provided file path
-    File file = File(path.join((await appLogsDirectory).path, fileName));
+  }) =>
+      _fileLoggerLock.synchronized(() async {
+        // Create a File object from the provided file path
+        File file = File(path.join((await appLogsDirectory).path, fileName));
 
-    // If the file does not exist, create it
-    if (!file.existsSync()) {
-      file = await file.create(recursive: true);
-    }
+        // If the file does not exist, create it
+        if (!file.existsSync()) {
+          file.createSync(recursive: true);
+        }
 
-    // Write the log message into the file, appending it to the existing content
-    await file.writeAsString(
-      "$message\n",
-      mode: FileMode.append,
-    );
-  }
+        // Write the log message into the file, appending it to the existing content
+        file.writeAsStringSync(
+          "$message\n",
+          mode: FileMode.append,
+        );
+      });
 
   @override
   Future<void> clearAllLogs() async {

@@ -20,7 +20,7 @@ abstract class ILogService {
   /// - [message]: The log message to be written.
   ///
   /// This method should append log messages to the specified log file.
-  Future<void> log({
+  void log({
     required String fileName,
     required String message,
   });
