@@ -23,6 +23,7 @@ class LoggerUtility {
   final ILogService _logService;
 
   LogTimeFormat _timeFormat = LogTimeFormat.timestamp;
+  LogFileExtension _logFileExtension = LogFileExtension.log;
   bool _wantConsoleLog = true;
   bool _wantFileLogEntry = true;
   bool _logSystemCrashes = true;
@@ -43,6 +44,7 @@ class LoggerUtility {
     bool logIntoFile = true,
     bool logSystemCrashes = true,
     String logFileNamePrefix = kDefaultLogFileNamePrefix,
+    LogFileExtension logFileExtension = LogFileExtension.log,
   }) async {
     if (kIsWeb) {
       throw WebNotSupportedException();
@@ -53,6 +55,7 @@ class LoggerUtility {
     _wantFileLogEntry = logIntoFile;
     _logSystemCrashes = logSystemCrashes;
     _logFileNamePrefix = logFileNamePrefix;
+    _logFileExtension = logFileExtension;
     // coverage:ignore-start
     if (_logSystemCrashes) {
       FlutterError.onError = (details) {
@@ -88,6 +91,7 @@ class LoggerUtility {
         logService: _logService,
         mainSendPort: mainIsolateReceivePort.sendPort,
         logFileNamePrefix: _logFileNamePrefix,
+        logFileExtension: _logFileExtension.value,
       ),
       onExit: mainIsolateReceivePort.sendPort,
       onError: mainIsolateReceivePort.sendPort,

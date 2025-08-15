@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:isolate_logger/src/enum/logs_export_type.dart';
+import 'package:isolate_logger/isolate_logger.dart';
 import 'package:isolate_logger/src/helper/constants.dart';
 import 'package:isolate_logger/src/logger_utility.dart';
 import 'package:isolate_logger/src/services/log_service_impl.dart';
 
-import 'enum/log_time_format.dart';
 import 'enum/log_type.dart';
 
 // coverage:ignore-file
@@ -30,6 +29,7 @@ class IsolateLogger {
   /// - [logIntoFile]: Whether to log messages into a file. Defaults to `true`.
   /// - [logSystemCrashes]: Whether to log system crashes. Defaults to `true`.
   /// - [logFileNamePrefix]: The prefix for log file names. Defaults to `kDefaultLogFileNamePrefix`.
+  /// - [logFileExtension]: The extension of log files to be created. Defaults to [LogFileExtension.log].
   ///
   /// Throws [WebNotSupportedException] when executed on web platform.
   Future<void> initLogger({
@@ -38,6 +38,7 @@ class IsolateLogger {
     bool logIntoFile = true,
     bool logSystemCrashes = true,
     String logFileNamePrefix = kDefaultLogFileNamePrefix,
+    LogFileExtension logFileExtension = LogFileExtension.log,
   }) =>
       _utility.initLogger(
         wantConsoleLog: wantConsoleLog,
@@ -45,6 +46,7 @@ class IsolateLogger {
         logIntoFile: logIntoFile,
         logSystemCrashes: logSystemCrashes,
         timeFormat: timeFormat,
+        logFileExtension: logFileExtension,
       );
 
   /// Logs an informational message.
@@ -232,8 +234,7 @@ class IsolateLogger {
   /// It will clear all [TXT] (log files) modified before given no. of days.
   ///
   /// Throws [WebNotSupportedException] when executed on web platform.
-  Future<void> clearLogsBefore(int days) async =>
-      await _utility.clearLogsBefore(days);
+  Future<void> clearLogsBefore(int days) async => await _utility.clearLogsBefore(days);
 
   /// Disposes resources associated with the logger utility.
   ///

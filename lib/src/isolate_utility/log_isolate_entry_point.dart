@@ -23,6 +23,7 @@ Future<void> logIntoFileViaIsolate(
       final fileNameToLogMessageInto = await _fileNameToLogMessageInto(
         logService: payload.logService,
         fileNamePrefix: payload.logFileNamePrefix,
+        logFileExtension: payload.logFileExtension,
       );
       payload.logService.log(
         fileName: fileNameToLogMessageInto,

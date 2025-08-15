@@ -13,7 +13,7 @@ void main() {
       expect(result, isNotNull);
       expect(
         result,
-        equals(DateFormat("yyyy-MM-dd HH:mm:ss").format(now)),
+        equals(DateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(now)),
       );
     },
   );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:isolate_logger/isolate_logger.dart';
 import 'package:share_plus/share_plus.dart';
@@ -8,6 +10,7 @@ Future<void> main() async {
     timeFormat: LogTimeFormat.userFriendly,
     wantConsoleLog: true,
     logFileNamePrefix: "EXAMPLE_APP",
+    logFileExtension: LogFileExtension.text,
   );
   runApp(const MyApp());
 }

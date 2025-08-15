@@ -13,3 +13,5 @@ temp-dir/
 .packages
 isolate_logger.iml
 pubspec.lock
+
+.vscode/

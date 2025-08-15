@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:isolate_logger/isolate_logger.dart';
 
-DateFormat _kUserFriendlyDateFormat = DateFormat("yyyy-MM-dd HH:mm:ss");
+final DateFormat _kUserFriendlyDateFormat = DateFormat("yyyy-MM-dd HH:mm:ss.SSS");
 
 /// An extension for the [LogTimeFormat] enum providing utility methods.
 extension LogTimeFormatX on LogTimeFormat {

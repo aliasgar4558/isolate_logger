@@ -21,9 +21,23 @@ void main() {
   });
 
   test(
-    "whenInitialized_serviceShallBeInitializedAndDefaultValuesShallBeIntact",
+    "logMessage_calledBeforeInitialising_throwsSpecificException",
     () {
-      loggerUtilitySUT.initLogger();
+      expectLater(
+        () => loggerUtilitySUT.logMessage(
+          type: LogType.info,
+          tag: "tag",
+          message: "message",
+        ),
+        throwsA(isA<IsolateLoggerNotInitializedException>()),
+      );
+    },
+  );
+
+  test(
+    "initLogger_whenInitialized_serviceShallBeInitializedAndDefaultValuesShallBeIntact",
+    () async {
+      await loggerUtilitySUT.initLogger();
       expect(logService, isNotNull);
       expect(loggerUtilitySUT, isNotNull);
     },
