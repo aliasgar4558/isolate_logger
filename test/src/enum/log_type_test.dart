@@ -4,7 +4,7 @@ import 'package:isolate_logger/src/enum/log_type.dart';
 void main() {
   test(
     "typeTag tests",
-        () {
+    () {
       LogType logType = LogType.error;
       String result = logType.typeTag;
       expect(result, isA<String>());

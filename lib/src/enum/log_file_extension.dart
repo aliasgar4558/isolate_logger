@@ -9,8 +9,8 @@ enum LogFileExtension {
   /// Represents a `.text` file extension.
   text;
 
-  String get value => switch(this) {
-    LogFileExtension.log => 'log',
-    LogFileExtension.text => 'txt',
-  };
+  String get value => switch (this) {
+        LogFileExtension.log => 'log',
+        LogFileExtension.text => 'txt',
+      };
 }

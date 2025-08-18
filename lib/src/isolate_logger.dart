@@ -234,7 +234,8 @@ class IsolateLogger {
   /// It will clear all [TXT] (log files) modified before given no. of days.
   ///
   /// Throws [WebNotSupportedException] when executed on web platform.
-  Future<void> clearLogsBefore(int days) async => await _utility.clearLogsBefore(days);
+  Future<void> clearLogsBefore(int days) async =>
+      _utility.clearLogsBefore(days);
 
   /// Disposes resources associated with the logger utility.
   ///
