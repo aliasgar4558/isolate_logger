@@ -1,3 +1,7 @@
+## 1.0.12
+
+- Developer-friendly documentation improvements.
+
 ## 1.0.11
 
 - Log file extension can now be provided by the user using `logFileExtension` parameter while initialising the logger.
