@@ -230,8 +230,8 @@ class IsolateLogger {
 
   /// Utility to clean up the files modified before given no. of days from today.
   ///
-  /// It will clear all [ZIP] files which are stored.
-  /// It will clear all [TXT] (log files) modified before given no. of days.
+  /// It will clear all .zip files which are stored.
+  /// It will clear all .txt (log files) modified before given no. of days.
   ///
   /// Throws [WebNotSupportedException] when executed on web platform.
   Future<void> clearLogsBefore(int days) async =>
