@@ -11,7 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
-  share_plus: ^10.1.4
+  share_plus: ^12.0.1
   isolate_logger:
     path: ../
 
