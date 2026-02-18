@@ -6,7 +6,7 @@ repository: https://github.com/aliasgar4558/isolate_logger
 issue_tracker: https://github.com/aliasgar4558/isolate_logger/issues
 
 environment:
-  sdk: '>=3.5.0 <4.0.0'
+  sdk: ^3.5.0
 
 dependencies:
   flutter:
@@ -14,7 +14,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.5
   intl: ^0.20.2
-  archive: ^4.0.7
+  archive: ^4.0.9
   synchronized: ^3.4.0
 
 dev_dependencies:
