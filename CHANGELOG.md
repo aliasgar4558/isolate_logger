@@ -1,3 +1,8 @@
+## 1.0.13
+
+- Upgraded packages to latest.
+- macOS support added in example application to enhance developer experience.
+
 ## 1.0.12
 
 - Developer-friendly documentation improvements.
