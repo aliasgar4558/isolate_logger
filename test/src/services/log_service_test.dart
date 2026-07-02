@@ -150,6 +150,25 @@ void main() {
   );
 
   test(
+    "exportLogFiles_whenLogsExistInSubDirectories_shallExportWithoutError",
+    () async {
+      // custom file logging creates files inside sub-directories; export
+      // must skip directory entities and include the nested files.
+      logServiceSUT.log(
+        fileName: "service_info/login_api_123.log",
+        message: "custom file log entry",
+      );
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      final zipFilePath = await logServiceSUT.exportLogFiles(
+        LogsExportType.all,
+      );
+      expect(zipFilePath, isNotNull);
+      expect(zipFilePath, isNotEmpty);
+    },
+  );
+
+  test(
     "clearAllLogs_whenCalled_shallRemoveAllLogFilesAndStoredZipFilesAsWell",
     () async {
       await logServiceSUT.clearAllLogs();

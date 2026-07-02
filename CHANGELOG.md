@@ -2,6 +2,7 @@
 
 - New `logIntoCustomFile` API to log a message as-is into a user-specified file (relative path inside the app logs folder), e.g. `AppLogs/service_info/login_api_123.log`.
 - All dependencies updated to latest compatible versions.
+- Logs export & time-based cleanup now handle log files stored inside sub-directories (preserving folder structure in the exported ZIP).
 
 ## 1.0.13
 

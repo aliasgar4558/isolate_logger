@@ -74,7 +74,10 @@ class LogServiceImpl implements ILogService {
   }) async {
     final logsDirectory = await appLogsDirectory;
     if (logsDirectory.existsSync()) {
-      final systemEntityListing = logsDirectory.listSync();
+      // recursive listing so that custom log files stored inside
+      // sub-directories are exported as well; directories are skipped.
+      final systemEntityListing =
+          logsDirectory.listSync(recursive: true).whereType<File>().toList();
 
       if (systemEntityListing.isNotEmpty) {
         final List<File> fileList = [];
@@ -83,28 +86,29 @@ class LogServiceImpl implements ILogService {
         if (!systemEntityListing.isNullOrEmpty) {
           switch (exportType) {
             case LogsExportType.today:
-              final index = systemEntityListing.indexWhere((entity) {
-                return entity.statSync().modified.equalsTo(DateTime.now());
-              });
-
-              if (!index.isNegative) {
-                fileList.add(File(systemEntityListing[index].path));
+              for (var file in systemEntityListing) {
+                if (file.statSync().modified.equalsTo(DateTime.now())) {
+                  fileList.add(file);
+                }
               }
               break;
             case LogsExportType.all:
-              for (var element in systemEntityListing) {
-                fileList.add(File(element.path));
-              }
+              fileList.addAll(systemEntityListing);
               break;
           }
         }
         if (!fileList.isNullOrEmpty) {
           for (var file in fileList) {
             final fileContentInBytes = await file.readAsBytes();
-            String fileNameWithExtension = path.basename(file.path);
+            // path relative to logs directory, so that files inside
+            // sub-directories keep their structure within the zip.
+            String relativeFilePath = path.relative(
+              file.path,
+              from: logsDirectory.path,
+            );
             archiveFiles.add(
               ArchiveFile(
-                fileNameWithExtension,
+                relativeFilePath,
                 fileContentInBytes.length,
                 fileContentInBytes,
               ),
@@ -150,7 +154,8 @@ class LogServiceImpl implements ILogService {
     final logsDirectory = await appLogsDirectory;
     final logsZipDirectory = await appLogsZipDirectory;
     if (logsDirectory.existsSync()) {
-      final systemEntityListing = logsDirectory.listSync();
+      final systemEntityListing =
+          logsDirectory.listSync(recursive: true).whereType<File>().toList();
       if (!systemEntityListing.isNullOrEmpty) {
         final List<File> filesToRemove = [];
         final doCleanUpFrom = DateTime.now().subtract(
@@ -158,7 +163,7 @@ class LogServiceImpl implements ILogService {
         );
         for (var entity in systemEntityListing) {
           if (entity.statSync().modified.isEqualOrSmallerThan(doCleanUpFrom)) {
-            filesToRemove.add(File(entity.path));
+            filesToRemove.add(entity);
           }
         }
 
