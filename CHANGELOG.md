@@ -1,3 +1,8 @@
+## 1.0.14
+
+- New `logIntoCustomFile` API to log a message as-is into a user-specified file (relative path inside the app logs folder), e.g. `AppLogs/service_info/login_api_123.log`.
+- All dependencies updated to latest compatible versions.
+
 ## 1.0.13
 
 - Upgraded packages to latest.

@@ -1,6 +1,6 @@
 name: isolate_logger
 description: A logger utility that uses Isolates under the hood, that logs messages to the console and files, helping users track user events, exceptions, and other relevant activities.
-version: 1.0.13
+version: 1.0.14
 homepage: https://github.com/aliasgar4558/isolate_logger
 repository: https://github.com/aliasgar4558/isolate_logger
 issue_tracker: https://github.com/aliasgar4558/isolate_logger/issues
@@ -12,17 +12,17 @@ dependencies:
   flutter:
     sdk: flutter
   path: ^1.9.1
-  path_provider: ^2.1.5
-  intl: ^0.20.2
+  path_provider: ^2.1.6
+  intl: ^0.20.3
   archive: ^4.0.9
-  synchronized: ^3.4.0
+  synchronized: ^3.4.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  mocktail: ^1.0.4
-  path_provider_platform_interface: ^2.1.2
+  mocktail: ^1.0.5
+  path_provider_platform_interface: ^2.1.3
 
 platforms:
   android:

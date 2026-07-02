@@ -182,6 +182,39 @@ class IsolateLogger {
         subTag: subTag,
       );
 
+  /// Logs a message into a custom file at the given relative [filePath].
+  ///
+  /// Unlike [logInfo]/[logError], no tag or formatting is applied — the
+  /// [message] is appended to the file as-is, on its own line. The file is
+  /// created (along with any intermediate directories) inside the same
+  /// top-level logs folder used for the regular log files.
+  ///
+  /// - [filePath]: Relative path of the target file, e.g.
+  ///   `"service_info/login_api_123.log"` → stored as
+  ///   `AppLogs/service_info/login_api_123.log`.
+  /// - [message]: The content to append into the file.
+  ///
+  /// Example usage:
+  /// ```dart
+  /// IsolateLogger.instance.logIntoCustomFile(
+  ///   filePath: "service_info/login_api_123.log",
+  ///   message: jsonEncode(apiResponse),
+  /// );
+  /// ```
+  ///
+  /// Throws
+  /// - [WebNotSupportedException] when executed on web platform.
+  /// - [IsolateLoggerNotInitializedException] when called before initialization.
+  /// - [ArgumentError] when [filePath] is empty or contains `.`/`..` segments.
+  void logIntoCustomFile({
+    required String filePath,
+    required String message,
+  }) =>
+      _utility.logIntoCustomFile(
+        filePath: filePath,
+        message: message,
+      );
+
   /// Clears all stored log files.
   ///
   /// This method deletes all logs from the application's log directory,
@@ -234,8 +267,7 @@ class IsolateLogger {
   /// It will clear all .txt (log files) modified before given no. of days.
   ///
   /// Throws [WebNotSupportedException] when executed on web platform.
-  Future<void> clearLogsBefore(int days) async =>
-      _utility.clearLogsBefore(days);
+  Future<void> clearLogsBefore(int days) async => _utility.clearLogsBefore(days);
 
   /// Disposes resources associated with the logger utility.
   ///

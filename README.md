@@ -57,6 +57,15 @@ IsolateLogger.instance.logInfo(
 ```
 
 ``` dart
+// To log a message as-is into a custom file (relative to the app logs folder) :
+// e.g. this writes into "AppLogs/service_info/login_api_123.log"
+IsolateLogger.instance.logIntoCustomFile(
+    filePath: "service_info/login_api_123.log",
+    message: "{message here}",
+);
+```
+
+``` dart
 // To clear all logs and its associated files :
 await IsolateLogger.instance.clearAllLogs();
 ```

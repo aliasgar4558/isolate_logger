@@ -12,6 +12,7 @@ import 'package:isolate_logger/src/services/log_service.dart';
 import 'enum/log_type.dart';
 import 'helper/constants.dart';
 import 'isolate_utility/log_isolate_entry_point.dart';
+import 'models/file_log_event.dart';
 import 'models/isolate_entry_point_payload.dart';
 
 /// Utility class for managing logging functionality in the application.
@@ -28,8 +29,8 @@ class LoggerUtility {
   bool _wantFileLogEntry = true;
   bool _logSystemCrashes = true;
   String _logFileNamePrefix = kDefaultLogFileNamePrefix;
-  StreamController<String>? _logsStreamController;
-  StreamSubscription<String>? _logsStreamSub;
+  StreamController<FileLogEvent>? _logsStreamController;
+  StreamSubscription<FileLogEvent>? _logsStreamSub;
   Isolate? _eventLoggerIsolate;
 
   // Constructor with the required dependencies
@@ -70,7 +71,7 @@ class LoggerUtility {
     // coverage:ignore-end
 
     if (_eventLoggerIsolate == null || _logsStreamController == null) {
-      _logsStreamController = StreamController<String>();
+      _logsStreamController = StreamController<FileLogEvent>();
       await _initiateIsolateForLoggingEvents();
     }
   }
@@ -117,8 +118,8 @@ class LoggerUtility {
   /// - [logsIsolateSendPort]: The send port used to communicate with the logs isolate.
   Future<void> _bindLogStreamListener(SendPort logsIsolateSendPort) async {
     await _logsStreamSub?.cancel();
-    _logsStreamSub = _logsStreamController?.stream.listen((message) {
-      logsIsolateSendPort.send(message);
+    _logsStreamSub = _logsStreamController?.stream.listen((event) {
+      logsIsolateSendPort.send(event);
     });
   }
 
@@ -199,7 +200,61 @@ class LoggerUtility {
       throw IsolateLoggerNotInitializedException();
     }
 
-    _logsStreamController?.add(consolidatedLog);
+    _logsStreamController?.add((
+      customFilePath: null,
+      message: consolidatedLog,
+    ));
+  }
+
+  /// Logs [message] into a custom file located at [filePath], relative to
+  /// the application's logs folder.
+  ///
+  /// e.g. `filePath: "service_info/login_api_123.log"` writes into
+  /// `AppLogs/service_info/login_api_123.log`, creating intermediate
+  /// directories if needed. The message is appended as-is, on its own line.
+  ///
+  /// Throws:
+  /// - [WebNotSupportedException] when executed on web platform.
+  /// - [IsolateLoggerNotInitializedException] when called before initialization.
+  /// - [ArgumentError] when [filePath] is empty or contains `.`/`..` segments.
+  void logIntoCustomFile({
+    required String filePath,
+    required String message,
+  }) {
+    if (kIsWeb) {
+      throw WebNotSupportedException();
+    }
+    if (!_isInitialized) {
+      throw IsolateLoggerNotInitializedException();
+    }
+
+    _logsStreamController?.add((
+      customFilePath: _sanitizeCustomFilePath(filePath),
+      message: message,
+    ));
+  }
+
+  /// Validates and normalizes a user-provided relative file path so it always
+  /// resolves inside the app logs folder.
+  String _sanitizeCustomFilePath(String filePath) {
+    final segments = filePath.trim().replaceAll(r'\', '/').split('/')
+      ..removeWhere((segment) => segment.trim().isEmpty);
+
+    if (segments.isEmpty) {
+      throw ArgumentError.value(
+        filePath,
+        "filePath",
+        "must contain a valid file name",
+      );
+    }
+    if (segments.any((segment) => segment == '.' || segment == '..')) {
+      throw ArgumentError.value(
+        filePath,
+        "filePath",
+        "must be a relative path without '.' or '..' segments",
+      );
+    }
+    return segments.join('/');
   }
 
   /// Clears all logs from the log storage asynchronously.

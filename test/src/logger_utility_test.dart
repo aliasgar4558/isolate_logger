@@ -151,6 +151,62 @@ void main() {
     );
   });
 
+  group("logIntoCustomFile test", () {
+    test(
+      "logIntoCustomFile_calledBeforeInitialising_throwsSpecificException",
+      () {
+        final freshUtility = LoggerUtility(logService: logService);
+        expect(
+          () => freshUtility.logIntoCustomFile(
+            filePath: "service_info/login_api_123.log",
+            message: "message",
+          ),
+          throwsA(isA<IsolateLoggerNotInitializedException>()),
+        );
+      },
+    );
+
+    test(
+      "logIntoCustomFile_withEmptyFilePath_throwsArgumentError",
+      () async {
+        await loggerUtilitySUT.initLogger();
+        expect(
+          () => loggerUtilitySUT.logIntoCustomFile(
+            filePath: "  /  ",
+            message: "message",
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test(
+      "logIntoCustomFile_withPathTraversalSegments_throwsArgumentError",
+      () {
+        expect(
+          () => loggerUtilitySUT.logIntoCustomFile(
+            filePath: "../outside/file.log",
+            message: "message",
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test(
+      "logIntoCustomFile_withValidRelativePath_completesNormally",
+      () {
+        expect(
+          () => loggerUtilitySUT.logIntoCustomFile(
+            filePath: "/service_info/login_api_123.log",
+            message: "message",
+          ),
+          returnsNormally,
+        );
+      },
+    );
+  });
+
   test(
     "clearAllLogs_whenCalled_shallCallServiceMethodToClearLogs",
     () async {
