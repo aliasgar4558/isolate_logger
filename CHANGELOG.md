@@ -3,6 +3,8 @@
 - New `logIntoCustomFile` API to log a message as-is into a user-specified file (relative path inside the app logs folder), e.g. `AppLogs/service_info/login_api_123.log`.
 - All dependencies updated to latest compatible versions.
 - Logs export & time-based cleanup now handle log files stored inside sub-directories (preserving folder structure in the exported ZIP).
+- Example app revamped with a modern Material 3 UI, demonstrating the new custom file logging API alongside existing features.
+- Test suite expanded with extensive behavioral coverage (ZIP content verification, date-boundary cleanup, path sanitization edge cases & lifecycle tests).
 
 ## 1.0.13
 

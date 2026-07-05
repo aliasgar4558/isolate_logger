@@ -20,8 +20,19 @@ With IsolateLogger, you can efficiently monitor your application's behavior, ide
 - **File Logging:** Store log messages in files for persistent tracking and analysis, helping you identify patterns and potential problems.
 - **Isolate Support:** Isolate Logger supports logging in Flutter isolates, making it suitable for applications with complex asynchronous workflows.
 - **Customization:** Configure log levels, formats, and file storage locations according to your specific needs.
+- **Custom File Logging:** Log messages as-is into your own files at any relative path (e.g. `service_info/login_api_123.log`) — ideal for per-feature or per-request log files.
 - **Disposal Mechanism:** Which helps to clear all references to prevent any memory leak.
 - **Logs cleanup for specific date** Which helps users to setup auto cleanup service after some specific period of time.
+
+## Screenshots :
+
+|                 Overview                  |                    Event logging                    |                     Custom file logging                     |
+|:-----------------------------------------:|:---------------------------------------------------:|:-----------------------------------------------------------:|
+| ![Overview](screenshots/promo/01_home.png) | ![Event logging](screenshots/promo/02_events.png) | ![Custom file logging](screenshots/promo/03_custom_filled.png) |
+
+|                       Organized log files                       |                  Export & share                   |
+|:---------------------------------------------------------------:|:-------------------------------------------------:|
+| ![Organized log files](screenshots/promo/04_custom_logged.png) | ![Export and share](screenshots/promo/05_export.png) |
 
 ## Installation :
 
@@ -84,10 +95,8 @@ IsolateLogger.instance.dispose();
 ```
 
 ``` dart
-// To cleanup the logs for some specific date
-await IsolateLogger.instance.clearLogsFor(
-  DateTime.now().subtract(const Duration(days: 1)),
-);
+// To clean up log files modified before the given number of days :
+await IsolateLogger.instance.clearLogsBefore(3);
 ```
 
 ## Logger message types :

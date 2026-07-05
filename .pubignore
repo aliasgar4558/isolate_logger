@@ -1,0 +1,4 @@
+# Not needed inside the published package.
+# README images render on pub.dev via the repository (GitHub) URLs.
+screenshots/
+coverage/
