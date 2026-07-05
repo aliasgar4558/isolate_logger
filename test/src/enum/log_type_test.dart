@@ -34,4 +34,17 @@ void main() {
       expect(result, equals(logType.name.toUpperCase()));
     },
   );
+
+  test(
+    "typeTag_forEachLogType_returnsExactLiteralTag",
+    () {
+      // Pin the literal tags written into every log line, independently of
+      // the enum member names, so a coordinated rename cannot silently
+      // change the strings that consumers of exported logs parse.
+      expect(LogType.info.typeTag, equals("INFO"));
+      expect(LogType.error.typeTag, equals("ERROR"));
+      expect(LogType.warning.typeTag, equals("WARNING"));
+      expect(LogType.severe.typeTag, equals("SEVERE"));
+    },
+  );
 }

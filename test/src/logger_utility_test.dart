@@ -281,4 +281,224 @@ void main() {
       ).called(1);
     },
   );
+
+  group("logIntoCustomFile path sanitization test", () {
+    setUpAll(() async {
+      // Ensures the shared SUT is initialized even if earlier tests change.
+      await loggerUtilitySUT.initLogger();
+    });
+
+    test(
+      "logIntoCustomFile_withBackslashTraversalPath_throwsArgumentError",
+      () {
+        expect(
+          () => loggerUtilitySUT.logIntoCustomFile(
+            filePath: "..\\outside\\file.log",
+            message: "message",
+          ),
+          throwsArgumentError,
+        );
+        expect(
+          () => loggerUtilitySUT.logIntoCustomFile(
+            filePath: "a\\..\\b.log",
+            message: "message",
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test(
+      "logIntoCustomFile_withMidPathTraversalSegment_throwsArgumentError",
+      () {
+        expect(
+          () => loggerUtilitySUT.logIntoCustomFile(
+            filePath: "a/../b.log",
+            message: "message",
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test(
+      "logIntoCustomFile_withCurrentDirSegment_throwsArgumentError",
+      () {
+        expect(
+          () => loggerUtilitySUT.logIntoCustomFile(
+            filePath: "./file.log",
+            message: "message",
+          ),
+          throwsArgumentError,
+        );
+        expect(
+          () => loggerUtilitySUT.logIntoCustomFile(
+            filePath: "a/./b.log",
+            message: "message",
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test(
+      "logIntoCustomFile_withMessyButSafeSeparators_returnsNormally",
+      () {
+        const safePaths = [
+          "a//b.log",
+          "logs\\api\\login.log",
+          "a/b/c/d.log",
+        ];
+        for (final path in safePaths) {
+          expect(
+            () => loggerUtilitySUT.logIntoCustomFile(
+              filePath: path,
+              message: "message",
+            ),
+            returnsNormally,
+            reason: "expected '$path' to be accepted",
+          );
+        }
+      },
+    );
+  });
+
+  group("lifecycle test", () {
+    test(
+      "dispose_calledBeforeInitOrTwice_returnsNormally",
+      () {
+        final freshUtility = LoggerUtility(logService: logService);
+
+        expect(() => freshUtility.dispose(), returnsNormally);
+        // Disposing again shall be idempotent.
+        expect(() => freshUtility.dispose(), returnsNormally);
+      },
+    );
+
+    group("disposed logger test", () {
+      late LoggerUtility localLogger;
+
+      setUpAll(() async {
+        localLogger = LoggerUtility(logService: logService);
+        await localLogger.initLogger(
+          logIntoFile: false,
+          wantConsoleLog: false,
+        );
+        localLogger.dispose();
+      });
+
+      tearDownAll(() {
+        // Cleans up the isolate respawned by the re-initialization test.
+        localLogger.dispose();
+      });
+
+      test(
+        "logMessage_errorTypeAfterDisposeWithFileLoggingDisabled_throwsNotInitializedException",
+        () async {
+          // Error type bypasses the logIntoFile=false preference and always
+          // attempts the file write, which must fail once disposed.
+          await expectLater(
+            () => localLogger.logMessage(
+              type: LogType.error,
+              tag: "tag",
+              message: "message",
+            ),
+            throwsA(isA<IsolateLoggerNotInitializedException>()),
+          );
+        },
+      );
+
+      test(
+        "logMessage_infoTypeAfterDisposeWithFileLoggingDisabled_completesNormally",
+        () async {
+          // Info type honors logIntoFile=false, so the disposed state is
+          // never touched and the call completes.
+          await expectLater(
+            localLogger.logMessage(
+              type: LogType.info,
+              tag: "tag",
+              message: "message",
+            ),
+            completes,
+          );
+        },
+      );
+
+      test(
+        "logIntoCustomFile_afterDispose_throwsNotInitializedException",
+        () {
+          expect(
+            () => localLogger.logIntoCustomFile(
+              filePath: "a/b.log",
+              message: "message",
+            ),
+            throwsA(isA<IsolateLoggerNotInitializedException>()),
+          );
+        },
+      );
+
+      test(
+        "initLogger_afterDispose_reinitializesAndLoggingWorksAgain",
+        () async {
+          await localLogger.initLogger();
+
+          await expectLater(
+            localLogger.logMessage(
+              type: LogType.error,
+              tag: "tag",
+              message: "message",
+            ),
+            completes,
+          );
+          expect(
+            () => localLogger.logIntoCustomFile(
+              filePath: "a/b.log",
+              message: "message",
+            ),
+            returnsNormally,
+          );
+        },
+      );
+    });
+  });
+
+  test(
+    "clearLogsBefore_whenCalledWithDays_passesExactDaysValueToService",
+    () async {
+      when(
+        () => logService.clearLogsBefore(days: any(named: "days")),
+      ).thenAnswer((_) => Future.value());
+
+      await loggerUtilitySUT.clearLogsBefore(5);
+
+      verify(
+        () => logService.clearLogsBefore(days: 5),
+      ).called(1);
+    },
+  );
+
+  test(
+    "exportLogs_whenCalledWithTypeAndPrefix_passesBothThroughToService",
+    () async {
+      when(
+        () => logService.exportLogFiles(
+          any(),
+          logZipFilePrefix: any(named: "logZipFilePrefix"),
+        ),
+      ).thenAnswer((_) => Future.value("zip-path"));
+
+      final result = await loggerUtilitySUT.exportLogs(
+        type: LogsExportType.today,
+        logZipFilePrefix: "my_prefix",
+      );
+
+      expect(result, equals("zip-path"));
+      verify(
+        () => logService.exportLogFiles(
+          LogsExportType.today,
+          logZipFilePrefix: "my_prefix",
+        ),
+      ).called(1);
+    },
+  );
 }

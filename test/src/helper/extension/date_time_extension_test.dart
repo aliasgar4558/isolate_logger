@@ -61,6 +61,56 @@ void main() {
         expect(result, isTrue);
       },
     );
+
+    test(
+      "equalsTo_whenSameDayDifferentTimes_returnsTrue",
+      () {
+        final result = DateTime(2023, 5, 10, 0, 0, 0, 1).equalsTo(
+          DateTime(2023, 5, 10, 23, 59, 59, 999),
+        );
+        expect(result, isA<bool>());
+        expect(result, isTrue);
+      },
+    );
+
+    test(
+      "equalsTo_whenOneMillisecondApartAcrossMidnight_returnsFalse",
+      () {
+        final result = DateTime(2023, 5, 10, 23, 59, 59, 999).equalsTo(
+          DateTime(2023, 5, 11),
+        );
+        expect(result, isA<bool>());
+        expect(result, isFalse);
+      },
+    );
+
+    test(
+      "equalsTo_whenOnlyMonthDiffers_returnsFalse",
+      () {
+        final result = DateTime(2023, 5, 10).equalsTo(DateTime(2023, 6, 10));
+        expect(result, isA<bool>());
+        expect(result, isFalse);
+      },
+    );
+
+    test(
+      "equalsTo_whenOnlyDayDiffers_returnsFalse",
+      () {
+        final result = DateTime(2023, 5, 10).equalsTo(DateTime(2023, 5, 11));
+        expect(result, isA<bool>());
+        expect(result, isFalse);
+      },
+    );
+
+    test(
+      "equalsTo_whenReceiverIsNull_returnsFalse",
+      () {
+        DateTime? nullDate;
+        final result = nullDate.equalsTo(DateTime(2023));
+        expect(result, isA<bool>());
+        expect(result, isFalse);
+      },
+    );
   });
 
   group("isEqualOrSmallerThan tests", () {
@@ -102,6 +152,40 @@ void main() {
         final result = value.isEqualOrSmallerThan(value);
         expect(result, isA<bool>());
         expect(result, isTrue);
+      },
+    );
+
+    test(
+      "isEqualOrSmallerThan_whenReceiverIsNull_returnsFalse",
+      () {
+        DateTime? nullDate;
+        final result = nullDate.isEqualOrSmallerThan(DateTime(2023));
+        expect(result, isA<bool>());
+        expect(result, isFalse);
+      },
+    );
+
+    test(
+      "isEqualOrSmallerThan_whenThisIsLaterOnSameDay_returnsTrue",
+      () {
+        // "Equal" means same calendar day, so an instant strictly after the
+        // other but on the same day still counts as "equal or smaller".
+        final result = DateTime(2023, 5, 10, 18).isEqualOrSmallerThan(
+          DateTime(2023, 5, 10, 6),
+        );
+        expect(result, isA<bool>());
+        expect(result, isTrue);
+      },
+    );
+
+    test(
+      "isEqualOrSmallerThan_whenThisIsJustAfterMidnightNextDay_returnsFalse",
+      () {
+        final result = DateTime(2023, 5, 11, 0, 0, 0, 1).isEqualOrSmallerThan(
+          DateTime(2023, 5, 10, 23, 59, 59, 999),
+        );
+        expect(result, isA<bool>());
+        expect(result, isFalse);
       },
     );
   });

@@ -47,9 +47,11 @@ class LoggerUtility {
     String logFileNamePrefix = kDefaultLogFileNamePrefix,
     LogFileExtension logFileExtension = LogFileExtension.log,
   }) async {
+    // coverage:ignore-start
     if (kIsWeb) {
       throw WebNotSupportedException();
     }
+    // coverage:ignore-end
 
     _timeFormat = timeFormat;
     _wantConsoleLog = wantConsoleLog;
@@ -131,9 +133,11 @@ class LoggerUtility {
     String? subTag,
     StackTrace? stackTrace,
   }) async {
+    // coverage:ignore-start
     if (kIsWeb) {
       throw WebNotSupportedException();
     }
+    // coverage:ignore-end
 
     String consolidatedLog = _generateConsolidatedLog(
       type: type,
@@ -221,9 +225,11 @@ class LoggerUtility {
     required String filePath,
     required String message,
   }) {
+    // coverage:ignore-start
     if (kIsWeb) {
       throw WebNotSupportedException();
     }
+    // coverage:ignore-end
     if (!_isInitialized) {
       throw IsolateLoggerNotInitializedException();
     }
@@ -259,9 +265,11 @@ class LoggerUtility {
 
   /// Clears all logs from the log storage asynchronously.
   FutureOr<void> clearAllLogs() {
+    // coverage:ignore-start
     if (kIsWeb) {
       throw WebNotSupportedException();
     }
+    // coverage:ignore-end
 
     return _logService.clearAllLogs();
   }
@@ -271,9 +279,11 @@ class LoggerUtility {
     required LogsExportType type,
     String? logZipFilePrefix,
   }) {
+    // coverage:ignore-start
     if (kIsWeb) {
       throw WebNotSupportedException();
     }
+    // coverage:ignore-end
 
     return _logService.exportLogFiles(
       type,
@@ -284,9 +294,11 @@ class LoggerUtility {
   FutureOr<void> clearLogsBefore(
     int days,
   ) {
+    // coverage:ignore-start
     if (kIsWeb) {
       throw WebNotSupportedException();
     }
+    // coverage:ignore-end
 
     return _logService.clearLogsBefore(days: days);
   }
